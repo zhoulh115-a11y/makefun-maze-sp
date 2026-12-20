@@ -1,6 +1,5 @@
 import os
 import sys
-from collections import deque
 
 
 def solve_maze(rows):
@@ -18,43 +17,48 @@ def solve_maze(rows):
     visited[s] = 1
     frontier = [s]
     dist = 0
+    # Local aliases for the hot loop: attribute and global lookups are
+    # measurable over hundreds of thousands of cells.
+    flat_local = flat
+    visited_local = visited
     while frontier:
         dist += 1
         nxt = []
+        append_next = nxt.append
         for pos in frontier:
             r, c = divmod(pos, w)
             # up
             if r > 0:
                 np_ = pos - w
-                if not visited[np_] and flat[np_] != "#":
+                if not visited_local[np_] and flat_local[np_] != "#":
                     if np_ == e:
                         return dist
-                    visited[np_] = 1
-                    nxt.append(np_)
+                    visited_local[np_] = 1
+                    append_next(np_)
             # down
             if r + 1 < h:
                 np_ = pos + w
-                if not visited[np_] and flat[np_] != "#":
+                if not visited_local[np_] and flat_local[np_] != "#":
                     if np_ == e:
                         return dist
-                    visited[np_] = 1
-                    nxt.append(np_)
+                    visited_local[np_] = 1
+                    append_next(np_)
             # left
             if c > 0:
                 np_ = pos - 1
-                if not visited[np_] and flat[np_] != "#":
+                if not visited_local[np_] and flat_local[np_] != "#":
                     if np_ == e:
                         return dist
-                    visited[np_] = 1
-                    nxt.append(np_)
+                    visited_local[np_] = 1
+                    append_next(np_)
             # right
             if c + 1 < w:
                 np_ = pos + 1
-                if not visited[np_] and flat[np_] != "#":
+                if not visited_local[np_] and flat_local[np_] != "#":
                     if np_ == e:
                         return dist
-                    visited[np_] = 1
-                    nxt.append(np_)
+                    visited_local[np_] = 1
+                    append_next(np_)
         frontier = nxt
     return -1
 
